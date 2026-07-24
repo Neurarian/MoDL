@@ -64,8 +64,8 @@ def test(test_path):
     imgs = glob(test_path + "*")
     imgdatas = np.ndarray((len(imgs), output_pixel, output_pixel, 1), dtype=np.uint8)
     for imgname in imgs:
-        midname = imgname[imgname.rindex("/") + 1:]
-        img = load_img('../test/' + midname, color_mode='grayscale')
+        midname = os.path.basename(imgname)
+        img = load_img(test_path + midname, color_mode='grayscale')
         img = img_to_array(img)
         imgdatas[i] = img
         i += 1

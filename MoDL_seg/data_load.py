@@ -34,7 +34,7 @@ class DataProcess(object):
         imglabels = np.ndarray((len(imgs), self.out_rows, self.out_cols, 1), dtype=np.uint8)
         for imgname in imgs:
 
-            midname = imgname[imgname.rindex("\\") + 1:]
+            midname = os.path.basename(imgname)
             img = load_img(self.data_path + "/" + midname, color_mode='grayscale')
             label = load_img(self.label_path + "/" + midname, color_mode='grayscale')
             img = img_to_array(img)

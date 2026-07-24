@@ -8,7 +8,11 @@ import tensorflow as tf
 from tensorflow.keras.models import *
 from tensorflow.keras.preprocessing.image import load_img, img_to_array, array_to_img
 import shutil
+import re
 
+def natural_key(path):
+    name = os.path.basename(path)
+    return [int(t) if t.isdigit() else t for t in re.split(r'(\d+)', name)]
 
 def clear_files(folders):
     for root, dirs, files in os.walk(folders):
@@ -40,7 +44,7 @@ def crop_images(input_val):
                       [1 / 8, 1 / 2, 3 / 8, 3 / 4], [3 / 8, 1 / 2, 5 / 8, 3 / 4], [5 / 8, 1 / 2, 7 / 8, 3 / 4],
                       [1 / 8, 3 / 4, 3 / 8, 1], [3 / 8, 3 / 4, 5 / 8, 1], [5 / 8, 3 / 4, 7 / 8, 1]]
 
-    raw = glob(os.path.join(img_paths, "*"))
+    raw = sorted(glob(os.path.join(img_paths, "*")), key=natural_key)
     for i, file in enumerate(raw):
         img = Image.open(file)
 
@@ -61,7 +65,7 @@ def rename_images(path):
 def test(test_path):
     # Create test data
     i = 0
-    imgs = glob(test_path + "*")
+    imgs = sorted(glob(test_path + "*"), key=natural_key)
     imgdatas = np.ndarray((len(imgs), output_pixel, output_pixel, 1), dtype=np.uint8)
     for imgname in imgs:
         midname = os.path.basename(imgname)
@@ -116,7 +120,7 @@ def color_enhance(img):
 
 
 def process_pseudo(path, pseudo):
-    file_list = glob(os.path.join(path, '*'))
+    file_list = sorted(glob(os.path.join(path, '*')), key=natural_key)
     for infile in file_list:
         i = Path(infile).stem
         test_img = cv2.imread(infile, 1)
@@ -129,7 +133,7 @@ def process_pseudo(path, pseudo):
 
 
 def stitch(image_dir, output_dir, positions, order, num_positions):
-    image_files = sorted(glob(os.path.join(image_dir, '*')), key=os.path.getctime)
+    image_files = sorted(glob(os.path.join(image_dir, '*')), key=natural_key)
     images = [Image.open(image_file) for image_file in image_files]
     n = len(image_files) // num_positions
     for i in range(n):
@@ -205,22 +209,23 @@ if __name__ == "__main__":
 
     clear_files(final_results)
     p_values = ["bw", "pseudo"]
+
     positions_44 = [(0, 0), (512, 0), (1024, 0), (1536, 0),
                     (0, 512), (512, 512), (1024, 512), (1536, 512),
                     (0, 1024), (512, 1024), (1024, 1024), (1536, 1024),
                     (0, 1536), (512, 1536), (1024, 1536), (1536, 1536)]
-    order_44 = [0, 8, 9, 10, 11, 12, 13, 14, 15, 1, 2, 3, 4, 5, 6, 7]
+    order_44 = list(range(16))
 
     positions_43 = [(0, 256), (512, 256), (1024, 256), (1536, 256),
                     (0, 768), (512, 768), (1024, 768), (1536, 768),
                     (0, 1280), (512, 1280), (1024, 1280), (1536, 1280)]
-    order_43 = [0, 4, 5, 6, 7, 8, 9, 10, 11, 1, 2, 3]
+    order_43 = list(range(12))
 
     positions_34 = [(256, 0), (768, 0), (1280, 0),
                     (256, 512), (768, 512), (1280, 512),
                     (256, 1024), (768, 1024), (1280, 1024),
                     (256, 1536), (768, 1536), (1280, 1536)]
-    order_34 = [0, 4, 5, 6, 7, 8, 9, 10, 11, 1, 2, 3]
+    order_34 = list(range(12))
 
     for p in p_values:
         stitch(f"../results/results_44/{p}/", f"../results/results_44/{p}_stitch/", positions_44, order_44, 16)

@@ -55,7 +55,7 @@ def crop_images(input_val):
 
 
 def rename_images(path):
-    files = glob(os.path.join(path, "*"))
+    files = sorted(glob(os.path.join(path, "*")), key=natural_key)
     for i, file in enumerate(files):
         count = str(i).zfill(4)
         new_filename = os.path.join(path, f"{count}.tif")

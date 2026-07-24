@@ -173,26 +173,16 @@ def measurement(directory_path):
                                      'cell_network_effective_extent', 'cell_network_effective_solidity',
                                      'cell_network_fractal_dimension'])
 
-    database_raw = pd.DataFrame([[0] * 39], columns=['cell_name', 'resize_factor', 'mito_area', 'mito_centroid',
-                                                     'mito_eccentricity',
-                                                     'mito_equi_diameter', 'mito_euler_number', 'mito_extent',
-                                                     'mito_major_axis',
-                                                     'mito_minor_axis', 'mito_orientation', 'mito_perimeter',
-                                                     'mito_solidity',
-                                                     'mito_centroid_x', 'mito_centroid_y', 'mito_distance',
-                                                     'mito_weighted_cent_x',
-                                                     'mito_weighted_cent_y', 'mito_weighted_distance',
-                                                     'mito_form_factor',
-                                                     'mito_roundness', 'mito_branch_count', 'mito_total_branch_length',
-                                                     'mito_mean_branch_length', 'mito_median_branch_length',
-                                                     'mito_std_branch_length',
-                                                     'mito_mean_branch_angle', 'mito_median_branch_angle',
-                                                     'mito_std_branch_angle',
-                                                     'mito_total_density', 'mito_average_density',
-                                                     'mito_median_density',
-                                                     'mito_branch_count', 'mito_distance', 'mito_weighted_cent_x',
-                                                     'mito_weighted_cent_y',
-                                                     'mito_weighted_distance', 'mito_form_factor', 'mito_roundness'])
+    database_raw = pd.DataFrame([[0] * 33], columns=[
+    'cell_name', 'resize_factor', 'mito_area', 'mito_eccentricity',
+    'mito_equi_diameter', 'mito_euler_number', 'mito_extent', 'mito_major_axis',
+    'mito_minor_axis', 'mito_orientation', 'mito_perimeter', 'mito_solidity',
+    'mito_centroid_row_px', 'mito_centroid_col_px', 'mito_centroid_x', 'mito_centroid_y',
+    'mito_distance', 'mito_weighted_cent_x', 'mito_weighted_cent_y', 'mito_weighted_distance',
+    'mito_form_factor', 'mito_roundness', 'mito_branch_count', 'mito_total_branch_length',
+    'mito_mean_branch_length', 'mito_median_branch_length', 'mito_std_branch_length',
+    'mito_mean_branch_angle', 'mito_median_branch_angle', 'mito_std_branch_angle',
+    'mito_total_density', 'mito_average_density', 'mito_median_density'])
 
     test_num = 0
     files = os.listdir(directory_path)
@@ -226,6 +216,8 @@ def measurement(directory_path):
                 mito_solidity = []
                 mito_centroid_x = []
                 mito_centroid_y = []
+                mito_centroid_row_px = []
+                mito_centroid_col_px = []
                 mito_distance = []
                 mito_weighted_cent_x = []
                 mito_weighted_cent_y = []
@@ -259,8 +251,8 @@ def measurement(directory_path):
                         mito_perimeter.append(mito_props[r].perimeter)
                         mito_solidity.append(mito_props[r].solidity)
                         mito_centroid.append(mito_props[r].centroid)
-                        mito_centroid_x.append(mito_props[r].centroid[0])
-                        mito_centroid_y.append(mito_props[r].centroid[1])
+                        mito_centroid_row_px.append(mito_props[r].centroid[0])
+                        mito_centroid_col_px.append(mito_props[r].centroid[1])
 
                         if mito_props[r].label == 0:
                             continue
@@ -356,8 +348,8 @@ def measurement(directory_path):
                 mito_major_axis = np.multiply(scale, mito_major_axis)
                 mito_minor_axis = np.multiply(scale, mito_minor_axis)
                 mito_perimeter = np.multiply(scale, mito_perimeter)
-                mito_centroid_x = np.multiply(scale, mito_centroid_x)
-                mito_centroid_y = np.multiply(scale, mito_centroid_y)
+                mito_centroid_x = np.multiply(scale, mito_centroid_col_px)
+                mito_centroid_y = np.multiply(scale, mito_centroid_row_px)
 
                 mito_distance = np.sqrt(np.power(mito_centroid_x, 2) + np.power(mito_centroid_y, 2))
                 mito_weighted_cent_x = np.divide(np.multiply(mito_centroid_x, mito_area), np.sum(mito_area))
@@ -661,44 +653,43 @@ def measurement(directory_path):
                                                      'cell_network_effective_extent', 'cell_network_effective_solidity',
                                                      'cell_network_fractal_dimension'])
 
-                temp_dataset_raw = pd.DataFrame([[file, scale, mito_area, mito_centroid,
-                                                  mito_eccentricity, mito_equi_diameter, mito_euler_number, mito_extent,
-                                                  mito_major_axis, mito_minor_axis, mito_orientation, mito_perimeter,
-                                                  mito_solidity, mito_centroid_x, mito_centroid_y, mito_distance,
-                                                  mito_weighted_cent_x, mito_weighted_cent_y, mito_weighted_distance,
-                                                  mito_form_factor, mito_roundness, mito_branch_count,
-                                                  mito_total_branch_length,
-                                                  mito_mean_branch_length, mito_median_branch_length,
-                                                  mito_std_branch_length,
-                                                  mito_mean_branch_angle, mito_median_branch_angle,
-                                                  mito_std_branch_angle,
-                                                  mito_total_density, mito_average_density, mito_median_density,
-                                                  mito_branch_count,
-                                                  mito_distance, mito_weighted_cent_x, mito_weighted_cent_y,
-                                                  mito_weighted_distance,
-                                                  mito_form_factor, mito_roundness]],
-                                                columns=['cell_name', 'resize_factor', 'mito_area', 'mito_centroid',
-                                                         'mito_eccentricity',
-                                                         'mito_equi_diameter', 'mito_euler_number', 'mito_extent',
-                                                         'mito_major_axis',
-                                                         'mito_minor_axis', 'mito_orientation', 'mito_perimeter',
-                                                         'mito_solidity',
-                                                         'mito_centroid_x', 'mito_centroid_y', 'mito_distance',
-                                                         'mito_weighted_cent_x',
-                                                         'mito_weighted_cent_y', 'mito_weighted_distance',
-                                                         'mito_form_factor',
-                                                         'mito_roundness', 'mito_branch_count',
-                                                         'mito_total_branch_length',
-                                                         'mito_mean_branch_length', 'mito_median_branch_length',
-                                                         'mito_std_branch_length',
-                                                         'mito_mean_branch_angle', 'mito_median_branch_angle',
-                                                         'mito_std_branch_angle',
-                                                         'mito_total_density', 'mito_average_density',
-                                                         'mito_median_density',
-                                                         'mito_branch_count', 'mito_distance', 'mito_weighted_cent_x',
-                                                         'mito_weighted_cent_y',
-                                                         'mito_weighted_distance', 'mito_form_factor',
-                                                         'mito_roundness'])
+                n = len(mito_area)
+                temp_dataset_raw = pd.DataFrame({
+                    'cell_name': [file] * n,
+                    'resize_factor': [scale] * n,
+                    'mito_id': range(n),
+                    'mito_area': mito_area,
+                    'mito_eccentricity': mito_eccentricity,
+                    'mito_equi_diameter': mito_equi_diameter,
+                    'mito_euler_number': mito_euler_number,
+                    'mito_extent': mito_extent,
+                    'mito_major_axis': mito_major_axis,
+                    'mito_minor_axis': mito_minor_axis,
+                    'mito_orientation': mito_orientation,
+                    'mito_perimeter': mito_perimeter,
+                    'mito_solidity': mito_solidity,
+                    'mito_centroid_row_px': mito_centroid_row_px,
+                    'mito_centroid_col_px': mito_centroid_col_px,
+                    'mito_centroid_x': mito_centroid_x,
+                    'mito_centroid_y': mito_centroid_y,
+                    'mito_distance': mito_distance,
+                    'mito_weighted_cent_x': mito_weighted_cent_x,
+                    'mito_weighted_cent_y': mito_weighted_cent_y,
+                    'mito_weighted_distance': mito_weighted_distance,
+                    'mito_form_factor': mito_form_factor,
+                    'mito_roundness': mito_roundness,
+                    'mito_branch_count': mito_branch_count,
+                    'mito_total_branch_length': mito_total_branch_length,
+                    'mito_mean_branch_length': mito_mean_branch_length,
+                    'mito_median_branch_length': mito_median_branch_length,
+                    'mito_std_branch_length': mito_std_branch_length,
+                    'mito_mean_branch_angle': mito_mean_branch_angle,
+                    'mito_median_branch_angle': mito_median_branch_angle,
+                    'mito_std_branch_angle': mito_std_branch_angle,
+                    'mito_total_density': mito_total_density,
+                    'mito_average_density': mito_average_density,
+                    'mito_median_density': mito_median_density,
+                })
 
                 database = database.append(temp_dataset, ignore_index=True)
                 database_raw = database_raw.append(temp_dataset_raw, ignore_index=True)

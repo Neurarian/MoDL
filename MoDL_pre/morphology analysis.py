@@ -227,8 +227,14 @@ def measurement(directory_path, save_path):
                             continue
 
                         else:
-                            labelMask = np.zeros(img.shape, dtype="uint8")
-                            labelMask[mito_labels == mito_props[r].label] = 255
+                            minr, minc, maxr, maxc = mito_props[r].bbox
+                            pad = 1
+                            minr = max(minr - pad, 0)
+                            minc = max(minc - pad, 0)
+                            maxr = min(maxr + pad, img.shape[0])
+                            maxc = min(maxc + pad, img.shape[1])
+                            labelMask = np.zeros((maxr - minr, maxc - minc), dtype="uint8")
+                            labelMask[mito_labels[minr:maxr, minc:maxc] == mito_props[r].label] = 255
 
                             BranchPointsPositions = []
                             branch_points_ctr = []
@@ -456,17 +462,10 @@ def measurement(directory_path, save_path):
                 cell_network_major_axis = np.multiply(scale, cell_network_major_axis)
                 cell_network_minor_axis = np.multiply(scale, cell_network_minor_axis)
 
-                pixels = []
-
-                for i in range(img.shape[0]):
-                    for j in range(img.shape[1]):
-                        if img[i, j] > 0:
-                            pixels.append((i, j))
-
                 Lx = img.shape[1]
                 Ly = img.shape[0]
 
-                pixels = np.array(pixels)
+                pixels = np.argwhere(img > 0)
 
                 scales = np.logspace(0.01, 1, num=10, endpoint=False, base=2)
                 Ns = []
